@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מערכת ניהול סטודנטים וקורסים</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="top-header">
+    <div class="container header-content">
+      <div>
+        <p class="eyebrow">קורס ניהול ועיצוב בסיסי נתונים</p>
+        <h1>מערכת ניהול סטודנטים וקורסים</h1>
+        <p class="intro">
+          המערכת מדגימה קשר רבים-לרבים בין סטודנטים לקורסים. סטודנט יכול להירשם למספר קורסים,
+          וקורס יכול לכלול מספר סטודנטים. לכן הקשר פורק לישות קשר בשם סטודנטים בקורס.
+        </p>
+      </div>
+      <div class="header-actions" aria-label="כפתורי ניהול">
+        <button type="button" class="button secondary" id="addSampleDataButton">הוסף נתוני דוגמה</button>
+        <button type="button" class="button secondary" id="exportDataButton">ייצוא נתונים ל-JSON</button>
+        <label class="button secondary file-button" for="importDataInput">ייבוא נתונים מ-JSON</label>
+        <input type="file" id="importDataInput" accept="application/json,.json" hidden>
+        <button type="button" class="button danger" id="resetDataButton">איפוס נתונים</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="messageArea" class="message-area" aria-live="polite"></div>
+
+    <section class="stats-grid" aria-label="סטטיסטיקות מערכת">
+      <article class="stat-card">
+        <span>סטודנטים במערכת</span>
+        <strong id="studentsCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>קורסים במערכת</span>
+        <strong id="coursesCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>רישומים לקורסים</span>
+        <strong id="enrollmentsCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>מטלות במערכת</span>
+        <strong id="assignmentsCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>ממוצע ציונים כללי</span>
+        <strong id="overallAverage">-</strong>
+      </article>
+    </section>
+
+    <section class="forms-grid" aria-label="טפסי פעולה">
+      <article class="card">
+        <div class="card-title-row">
+          <h2 id="studentFormTitle">הוספת סטודנט</h2>
+          <span class="tag">סטודנטים</span>
+        </div>
+        <form id="studentForm" novalidate>
+          <input type="hidden" id="studentEditId" name="studentEditId">
+
+          <label for="studentId">תעודת זהות</label>
+          <input type="text" id="studentId" name="studentId" inputmode="numeric" autocomplete="off">
+
+          <label for="firstName">שם פרטי</label>
+          <input type="text" id="firstName" name="firstName" autocomplete="given-name">
+
+          <label for="lastName">שם משפחה</label>
+          <input type="text" id="lastName" name="lastName" autocomplete="family-name">
+
+          <label for="phone">מספר טלפון</label>
+          <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel">
+
+          <div class="form-actions">
+            <button type="submit" class="button primary" id="studentSubmitButton">הוסף סטודנט</button>
+            <button type="button" class="button ghost" id="cancelStudentEditButton" hidden>ביטול עריכה</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-title-row">
+          <h2 id="courseFormTitle">הוספת קורס</h2>
+          <span class="tag">קורסים</span>
+        </div>
+        <form id="courseForm" novalidate>
+          <input type="hidden" id="courseEditId" name="courseEditId">
+
+          <label for="courseId">מספר קורס</label>
+          <input type="text" id="courseId" name="courseId" inputmode="numeric" autocomplete="off">
+
+          <label for="courseName">שם קורס</label>
+          <input type="text" id="courseName" name="courseName">
+
+          <label for="credits">נקודות זכות</label>
+          <input type="number" id="credits" name="credits" min="0.5" step="0.5">
+
+          <label for="lecturer">שם מרצה</label>
+          <input type="text" id="lecturer" name="lecturer">
+
+          <div class="form-actions">
+            <button type="submit" class="button primary" id="courseSubmitButton">הוסף קורס</button>
+            <button type="button" class="button ghost" id="cancelCourseEditButton" hidden>ביטול עריכה</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-title-row">
+          <h2 id="enrollmentFormTitle">רישום סטודנט לקורס</h2>
+          <span class="tag">ישות קשר</span>
+        </div>
+        <form id="enrollmentForm" novalidate>
+          <input type="hidden" id="enrollmentEditKey" name="enrollmentEditKey">
+
+          <label for="enrollmentStudent">בחירת סטודנט</label>
+          <select id="enrollmentStudent" name="enrollmentStudent"></select>
+
+          <label for="enrollmentCourse">בחירת קורס</label>
+          <select id="enrollmentCourse" name="enrollmentCourse"></select>
+
+          <label for="year">שנה</label>
+          <input type="number" id="year" name="year" min="2024" max="2030">
+
+          <label for="semester">סמסטר</label>
+          <select id="semester" name="semester">
+            <option value="">בחר סמסטר</option>
+            <option value="א">א</option>
+            <option value="ב">ב</option>
+            <option value="קיץ">קיץ</option>
+          </select>
+
+          <label for="grade">ציון</label>
+          <input type="number" id="grade" name="grade" min="0" max="100">
+
+          <div class="form-actions">
+            <button type="submit" class="button primary" id="enrollmentSubmitButton">רשום סטודנט לקורס</button>
+            <button type="button" class="button ghost" id="cancelEnrollmentEditButton" hidden>ביטול עריכה</button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <section class="assignment-section card" aria-labelledby="assignmentTitle">
+      <div class="section-header">
+        <div>
+          <h2 id="assignmentTitle">ניהול מטלות בקורס</h2>
+          <p class="section-note">ישות חלשה: מספר מטלה מזוהה רק יחד עם מספר הקורס שאליו היא שייכת.</p>
+        </div>
+        <span class="weak-badge">Weak Entity</span>
+      </div>
+
+      <form id="assignmentForm" class="assignment-form" novalidate>
+        <input type="hidden" id="assignmentEditKey" name="assignmentEditKey">
+
+        <div class="form-group">
+          <label for="assignmentCourse">בחירת קורס</label>
+          <select id="assignmentCourse" name="assignmentCourse"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="assignmentNumber">מספר מטלה</label>
+          <input type="text" id="assignmentNumber" name="assignmentNumber" inputmode="numeric" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label for="assignmentName">שם מטלה</label>
+          <input type="text" id="assignmentName" name="assignmentName">
+        </div>
+
+        <div class="form-group">
+          <label for="dueDate">תאריך הגשה</label>
+          <input type="date" id="dueDate" name="dueDate">
+        </div>
+
+        <div class="form-group">
+          <label for="gradeWeight">אחוז מהציון</label>
+          <input type="number" id="gradeWeight" name="gradeWeight" min="0" max="100" step="0.5">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="button primary" id="assignmentSubmitButton">הוסף מטלה</button>
+          <button type="button" class="button ghost" id="cancelAssignmentEditButton" hidden>ביטול עריכה</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="details-grid" aria-label="כרטיסי מידע">
+      <article class="info-panel" id="studentDetailsPanel">
+        <h2>כרטיס סטודנט</h2>
+        <div id="studentDetailsContent" class="muted-text">לחץ על סטודנט בטבלה כדי לראות את הקורסים והציונים שלו.</div>
+      </article>
+      <article class="info-panel" id="courseDetailsPanel">
+        <h2>כרטיס קורס</h2>
+        <div id="courseDetailsContent" class="muted-text">לחץ על קורס בטבלה כדי לראות את הסטודנטים הרשומים אליו.</div>
+      </article>
+    </section>
+
+    <section class="tables-section" aria-label="טבלאות נתונים">
+      <article class="table-card">
+        <div class="table-header">
+          <h2>טבלת סטודנטים</h2>
+          <div class="filters">
+            <input type="search" id="studentSearch" placeholder="חיפוש לפי תעודת זהות או שם">
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>תעודת זהות</th>
+                <th>שם פרטי</th>
+                <th>שם משפחה</th>
+                <th>מספר טלפון</th>
+                <th>פעולות</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="table-card">
+        <div class="table-header">
+          <h2>טבלת קורסים</h2>
+          <div class="filters">
+            <input type="search" id="courseSearch" placeholder="חיפוש לפי מספר קורס, שם או מרצה">
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>מספר קורס</th>
+                <th>שם קורס</th>
+                <th>נקודות זכות</th>
+                <th>שם מרצה</th>
+                <th>פעולות</th>
+              </tr>
+            </thead>
+            <tbody id="coursesTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="table-card">
+        <div class="table-header">
+          <h2>טבלת סטודנטים בקורס</h2>
+          <div class="filters filters-wide">
+            <input type="search" id="enrollmentSearch" placeholder="חיפוש לפי שם סטודנט או שם קורס">
+            <input type="number" id="enrollmentYearFilter" min="2024" max="2030" placeholder="סינון לפי שנה">
+            <select id="enrollmentSemesterFilter">
+              <option value="">כל הסמסטרים</option>
+              <option value="א">א</option>
+              <option value="ב">ב</option>
+              <option value="קיץ">קיץ</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>תעודת זהות סטודנט</th>
+                <th>שם סטודנט</th>
+                <th>מספר קורס</th>
+                <th>שם קורס</th>
+                <th>שנה</th>
+                <th>סמסטר</th>
+                <th>ציון</th>
+                <th>פעולות</th>
+              </tr>
+            </thead>
+            <tbody id="enrollmentsTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="table-card">
+        <div class="table-header">
+          <h2>טבלת מטלות בקורס</h2>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>מספר קורס</th>
+                <th>שם קורס</th>
+                <th>מספר מטלה</th>
+                <th>שם מטלה</th>
+                <th>תאריך הגשה</th>
+                <th>אחוז מהציון</th>
+                <th>פעולות</th>
+              </tr>
+            </thead>
+            <tbody id="assignmentsTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="erd-section" aria-labelledby="erdTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">מודל ישות-קשר</p>
+          <h2 id="erdTitle">תרשים ERD - מערכת ניהול סטודנטים וקורסים</h2>
+          <p class="section-note">
+            מודל ישות-קשר המציג סטודנטים, קורסים, רישום סטודנטים לקורסים, וישות חלשה של מטלות בקורס.
+          </p>
+        </div>
+      </div>
+
+      <div class="classic-erd-scroll" aria-label="תרשים ERD קלאסי">
+        <svg class="classic-erd" viewBox="0 0 2000 1000" role="img" aria-labelledby="svgTitle svgDesc">
+          <title id="svgTitle">תרשים ERD קלאסי למערכת ניהול סטודנטים וקורסים</title>
+          <desc id="svgDesc">התרשים מציג ישויות, תכונות, קשרים, קרדינליות וישות חלשה של מטלות בקורס.</desc>
+
+          <g class="lines">
+            <line x1="1610" y1="360" x2="1575" y2="205"></line>
+            <line x1="1730" y1="360" x2="1800" y2="250"></line>
+            <line x1="1730" y1="450" x2="1830" y2="565"></line>
+            <line x1="1605" y1="450" x2="1510" y2="610"></line>
+
+            <line x1="1580" y1="405" x2="1370" y2="405"></line>
+            <line x1="1220" y1="405" x2="1090" y2="405"></line>
+
+            <line x1="930" y1="360" x2="850" y2="205"></line>
+            <line x1="1065" y1="360" x2="1085" y2="205"></line>
+            <line x1="1090" y1="450" x2="1165" y2="540"></line>
+            <line x1="995" y1="460" x2="1000" y2="615"></line>
+            <line x1="900" y1="450" x2="800" y2="540"></line>
+
+            <line x1="900" y1="405" x2="725" y2="405"></line>
+            <line x1="575" y1="405" x2="450" y2="405"></line>
+
+            <line x1="315" y1="360" x2="185" y2="205"></line>
+            <line x1="400" y1="360" x2="405" y2="205"></line>
+            <line x1="450" y1="450" x2="550" y2="525"></line>
+            <line x1="300" y1="450" x2="185" y2="525"></line>
+
+            <line x1="365" y1="450" x2="365" y2="525"></line>
+            <line x1="365" y1="645" x2="365" y2="700"></line>
+
+            <line x1="480" y1="735" x2="630" y2="720"></line>
+            <line x1="480" y1="780" x2="660" y2="840"></line>
+            <line x1="365" y1="820" x2="365" y2="930"></line>
+            <line x1="250" y1="780" x2="130" y2="840"></line>
+            <line x1="250" y1="720" x2="105" y2="685"></line>
+          </g>
+
+          <g class="entity">
+            <rect x="1580" y="360" width="170" height="90"></rect>
+            <text x="1665" y="405">סטודנטים</text>
+          </g>
+          <g class="relationship">
+            <polygon points="1295,350 1370,405 1295,460 1220,405"></polygon>
+            <text x="1295" y="405">נרשם</text>
+          </g>
+          <g class="entity junction-entity">
+            <rect x="900" y="360" width="190" height="100"></rect>
+            <text x="995" y="397">סטודנטים</text>
+            <text x="995" y="423">בקורס</text>
+          </g>
+          <g class="relationship">
+            <polygon points="650,350 725,405 650,460 575,405"></polygon>
+            <text x="650" y="405">כולל</text>
+          </g>
+          <g class="entity">
+            <rect x="280" y="360" width="170" height="90"></rect>
+            <text x="365" y="405">קורסים</text>
+          </g>
+          <g class="relationship identifying">
+            <polygon points="365,525 475,585 365,645 255,585"></polygon>
+            <polygon class="inner-identifying" points="365,542 444,585 365,628 286,585"></polygon>
+            <text x="365" y="578">מכיל</text>
+            <text x="365" y="600">מטלות</text>
+          </g>
+          <g class="entity weak-entity">
+            <rect x="250" y="700" width="230" height="120"></rect>
+            <rect class="inner-weak" x="263" y="713" width="204" height="94"></rect>
+            <text x="365" y="760">מטלות בקורס</text>
+          </g>
+
+          <g class="attribute key">
+            <ellipse cx="1575" cy="205" rx="112" ry="36"></ellipse>
+            <text x="1575" y="198">PK תעודת</text>
+            <text x="1575" y="220">זהות</text>
+          </g>
+          <g class="attribute">
+            <ellipse cx="1800" cy="250" rx="86" ry="30"></ellipse>
+            <text x="1800" y="250">שם פרטי</text>
+          </g>
+          <g class="attribute">
+            <ellipse cx="1830" cy="565" rx="98" ry="30"></ellipse>
+            <text x="1830" y="565">שם משפחה</text>
+          </g>
+          <g class="attribute">
+            <ellipse cx="1510" cy="610" rx="78" ry="30"></ellipse>
+            <text x="1510" y="610">טלפון</text>
+          </g>
+
+          <g class="attribute key">
+            <ellipse cx="850" cy="205" rx="120" ry="38"></ellipse>
+            <text x="850" y="198">PK/FK תעודת</text>
+            <text x="850" y="222">זהות</text>
+          </g>
+          <g class="attribute key">
+            <ellipse cx="1085" cy="205" rx="120" ry="38"></ellipse>
+            <text x="1085" y="198">PK/FK מספר</text>
+            <text x="1085" y="222">קורס</text>
+          </g>
+          <g class="attribute key">
+            <ellipse cx="1165" cy="540" rx="74" ry="30"></ellipse>
+            <text x="1165" y="540">PK שנה</text>
+          </g>
+          <g class="attribute key">
+            <ellipse cx="1000" cy="615" rx="88" ry="30"></ellipse>
+            <text x="1000" y="615">PK סמסטר</text>
+          </g>
+          <g class="attribute">
+            <ellipse cx="800" cy="540" rx="62" ry="30"></ellipse>
+            <text x="800" y="540">ציון</text>
+          </g>
+
+          <g class="attribute key">
+            <ellipse cx="185" cy="205" rx="110" ry="36"></ellipse>
+            <text x="185" y="198">PK מספר</text>
+            <text x="185" y="220">קורס</text>
+          </g>
+          <g class="attribute">
+            <ellipse cx="405" cy="205" rx="92" ry="30"></ellipse>
+            <text x="405" y="205">שם קורס</text>
+          </g>
+          <g class="attribute">
+            <ellipse cx="550" cy="525" rx="110" ry="30"></ellipse>
+            <text x="550" y="525">נקודות זכות</text>
+          </g>
+          <g class="attribute">
+            <ellipse cx="185" cy="525" rx="92" ry="30"></ellipse>
+            <text x="185" y="525">שם מרצה</text>
+          </g>
+
+          <g class="attribute key">
+            <ellipse cx="630" cy="720" rx="120" ry="38"></ellipse>
+            <text x="630" y="713">PK/FK מספר</text>
+            <text x="630" y="737">קורס</text>
+          </g>
+          <g class="attribute partial-key">
+            <ellipse cx="660" cy="840" rx="132" ry="40"></ellipse>
+            <text x="660" y="831">Partial Key / PK</text>
+            <text x="660" y="856">מספר מטלה</text>
+          </g>
+          <g class="attribute">
+            <ellipse cx="365" cy="930" rx="94" ry="30"></ellipse>
+            <text x="365" y="930">שם מטלה</text>
+          </g>
+          <g class="attribute">
+            <ellipse cx="130" cy="840" rx="108" ry="30"></ellipse>
+            <text x="130" y="840">תאריך הגשה</text>
+          </g>
+          <g class="attribute">
+            <ellipse cx="105" cy="685" rx="112" ry="30"></ellipse>
+            <text x="105" y="685">אחוז מהציון</text>
+          </g>
+
+          <g class="cardinality">
+            <text x="1540" y="380">1</text>
+            <text x="1125" y="380">N</text>
+            <text x="485" y="380">1</text>
+            <text x="865" y="380">N</text>
+            <text x="400" y="500">1</text>
+            <text x="400" y="680">N</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="erd-grid">
+        <article>
+          <h3>א. ישויות</h3>
+          <ul>
+            <li>סטודנטים</li>
+            <li>קורסים</li>
+            <li>סטודנטים בקורס</li>
+            <li>מטלות בקורס</li>
+          </ul>
+        </article>
+        <article>
+          <h3>ב. מפתחות ראשיים</h3>
+          <ul>
+            <li>סטודנטים: תעודת זהות</li>
+            <li>קורסים: מספר קורס</li>
+            <li>סטודנטים בקורס: תעודת זהות + מספר קורס + שנה + סמסטר</li>
+            <li>מטלות בקורס: מספר קורס + מספר מטלה</li>
+          </ul>
+        </article>
+        <article>
+          <h3>ג. קשר רבים-לרבים</h3>
+          <p>
+            הקשר המקורי בין סטודנטים לקורסים הוא M:N, משום שסטודנט יכול להירשם למספר קורסים
+            וקורס יכול לכלול מספר סטודנטים.
+          </p>
+        </article>
+        <article>
+          <h3>ד. פירוק הקשר</h3>
+          <p>הקשר M:N פורק לישות קשר בשם "סטודנטים בקורס". לאחר הפירוק:</p>
+          <ul>
+            <li>סטודנטים 1:N סטודנטים בקורס</li>
+            <li>קורסים 1:N סטודנטים בקורס</li>
+          </ul>
+        </article>
+        <article>
+          <h3>ה. ישות חלשה</h3>
+          <p>
+            "מטלות בקורס" היא ישות חלשה, משום שמספר מטלה לבדו אינו מזהה מטלה באופן חד-ערכי.
+            מטלה מזוהה רק באמצעות שילוב של מספר קורס ומספר מטלה. הישות "קורסים" היא הישות
+            הבעלים המזהה של "מטלות בקורס", והקשר ביניהן הוא קורסים 1:N מטלות בקורס.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>
